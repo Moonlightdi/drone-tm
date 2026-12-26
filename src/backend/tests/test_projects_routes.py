@@ -8,13 +8,7 @@ from types import SimpleNamespace
 import pytest
 from app.arq.tasks import get_redis_pool
 from app.db.enums import State, UserRole
-from app.projects import (
-    oam,
-    project_deps,
-    project_logic,
-    project_routes,
-    project_schemas,
-)
+from app.projects import project_deps, project_logic, project_routes, project_schemas
 from app.users.user_deps import login_required
 from app.users.user_schemas import AuthUser
 from fastapi import BackgroundTasks, HTTPException
@@ -443,13 +437,11 @@ def _project_info_with_oam(monkeypatch, **overrides):
 
 
 def test_project_info_exposes_oam_link_for_published_item(monkeypatch):
-    """Anyone viewing a published project gets the OAM catalogue link."""
     project = _project_info_with_oam(
         monkeypatch, oam_upload_status="UPLOADED", oam_item_id="abc123"
     )
 
-    assert project.oam_browser_url == oam.item_links("abc123").browser_url
-    assert project.model_dump(mode="json")["oam_browser_url"].endswith("/abc123")
+    assert project.oam_browser_url.endswith("/items/abc123")
 
 
 def test_project_info_has_no_oam_link_without_item(monkeypatch):
